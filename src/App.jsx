@@ -1433,7 +1433,11 @@ function App() {
                   EMAIL
                 </span>
 
-                <a href="mailto:rowellrcastro@gmail.com">
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=rowellrcastro@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   rowellrcastro@gmail.com
                   <span>↗</span>
                 </a>
