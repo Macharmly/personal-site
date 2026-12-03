@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { Icon, addCollection } from '@iconify/react'
 import logos from '@iconify-json/logos/icons.json'
+import simpleIcons from '@iconify-json/simple-icons/icons.json'
 
 addCollection(logos)
-
+addCollection(simpleIcons)
 
 function App() {
   const [theme, setTheme] = useState('light')
@@ -1091,7 +1092,11 @@ function App() {
                       >
                         <div className="technology-logo">
                           <Icon
-                            icon={`logos:${technology.logo}`}
+                            icon={
+                              technology.logo === 'cplusplus'
+                                ? 'simple-icons:cplusplus'
+                                : `logos:${technology.logo}`
+                            }
                             width="42"
                             height="42"
                           />
