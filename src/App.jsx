@@ -1,8 +1,95 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { motion, useScroll, useSpring } from 'motion/react'
+import { Icon, addCollection } from '@iconify/react'
+import logos from '@iconify-json/logos/icons.json'
+
+addCollection(logos)
+
 
 function App() {
   const [theme, setTheme] = useState('light')
   const [selectedImage, setSelectedImage] = useState(null)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('home')
+
+  const { scrollYProgress } = useScroll()
+
+  const progressScale = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  })
+
+  const navLinks = [
+    { label: 'About', id: 'about' },
+    { label: 'Experience', id: 'experience' },
+    { label: 'Projects', id: 'projects' },
+    { label: 'Skills', id: 'skills' },
+    { label: 'Credentials', id: 'certifications' },
+    { label: 'Education', id: 'education' },
+    { label: 'Contact', id: 'contact' },
+  ]
+
+  useEffect(() => {
+    const sectionIds = [
+      'home',
+      'about',
+      'experience',
+      'projects',
+      'skills',
+      'certifications',
+      'education',
+      'contact',
+    ]
+
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean)
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              b.intersectionRatio - a.intersectionRatio
+          )
+
+        if (visibleSections.length > 0) {
+          setActiveSection(visibleSections[0].target.id)
+        }
+      },
+      {
+        rootMargin: '-15% 0px -70% 0px',
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      }
+    )
+
+    sections.forEach((section) => observer.observe(section))
+
+    return () => observer.disconnect()
+  }, [])
+
+  // Lightbox keyboard and scroll handling
+  useEffect(() => {
+    if (!selectedImage) return
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedImage(null)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [selectedImage])
 
   const toggleTheme = () => {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
@@ -112,6 +199,14 @@ function App() {
     },
   ]
 
+  const featuredProjects = projects.filter(
+    (project) => project.featured
+  )
+
+  const otherProjects = projects.filter(
+    (project) => !project.featured
+  )
+
   const certifications = [
     {
       title: "Python Essentials 1",
@@ -212,18 +307,73 @@ function App() {
       'Data Validation',
       'Git',
       'GitHub',
-      'Postman',
       'AJAX',
     ],
   }
 
-  const featuredProjects = projects.filter(
-    (project) => project.featured
-  )
+  const technologyGroups = [
+    {
+      number: '01',
+      title: 'Programming Languages',
+      description: 'Languages used to build application logic and functionality.',
+      technologies: [
+        { name: 'JavaScript', logo: 'javascript' },
+        { name: 'TypeScript', logo: 'typescript' },
+        { name: 'PHP', logo: 'php' },
+        { name: 'Python', logo: 'python' },
+        { name: 'C++', logo: 'cplusplus' },
+      ],
+    },
+    {
+      number: '02',
+      title: 'Frontend Development',
+      description: 'Libraries and technologies for building user interfaces.',
+      technologies: [
+        { name: 'React', logo: 'react' },
+        { name: 'Vite', logo: 'vitejs' },
+        { name: 'HTML5', logo: 'html-5' },
+        { name: 'CSS3', logo: 'css-3' },
+        { name: 'Tailwind CSS', logo: 'tailwindcss' },
+      ],
+    },
+    {
+      number: '03',
+      title: 'Backend Development',
+      description: 'Server-side technologies and application architecture.',
+      technologies: [
+        { name: 'Node.js', logo: 'nodejs' },
+        { name: 'Express.js', logo: 'express' },
+      ],
+    },
+    {
+      number: '04',
+      title: 'Databases & Backend Services',
+      description: 'Data storage, management, and backend platforms.',
+      technologies: [
+        { name: 'MySQL', logo: 'mysql' },
+        { name: 'Supabase', logo: 'supabase' },
+      ],
+    },
+    {
+      number: '05',
+      title: 'Development Tools',
+      description: 'Tools used throughout development and collaboration.',
+      technologies: [
+        { name: 'Git', logo: 'git-icon' },
+        { name: 'GitHub', logo: 'github-icon' },
+        { name: 'Postman', logo: 'postman' },
+      ],
+    },
+  ]
 
-  const otherProjects = projects.filter(
-    (project) => !project.featured
-  )
+  const technicalPractices = [
+    { name: 'AJAX', icon: 'mdi:sync' },
+    { name: 'REST APIs', icon: 'carbon:api' },
+    { name: 'CRUD Operations', icon: 'mdi:database-cog-outline' },
+    { name: 'Relational Design', icon: 'mdi:graph-outline' },
+    { name: 'Software Testing', icon: 'mdi:test-tube' },
+    { name: 'Data Validation', icon: 'mdi:clipboard-check-outline' },
+  ]
 
   const openProject = (url) => {
     if (url === '#') {
@@ -242,787 +392,1060 @@ function App() {
 
   return (
     <div className={`portfolio-app ${theme}`}>
+      
+      {/* NAVIGATION */}
 
-      {/* =====================================================
-          NAVIGATION
-          ===================================================== */}
+      <motion.div
+        className="scroll-progress"
+        style={{ scaleX: progressScale }}
+      />
 
-      <nav className="navbar">
+      <nav className="navbar" aria-label="Main navigation">
         <div className="layout-wrapper nav-content">
 
           <button
+            type="button"
             className="logo"
-            onClick={() => scrollToSection('home')}
+            onClick={() => {
+              scrollToSection('home')
+              setMobileMenuOpen(false)
+            }}
             aria-label="Go to homepage"
           >
-            ROWELL<span className="highlight">.</span>CASTRO
+            RC<span className="highlight">.</span>
           </button>
 
-          <div className="nav-right">
+          <div
+            id="primary-navigation"
+            className={`nav-links ${mobileMenuOpen ? 'open' : ''}`}
+          >
+            {navLinks.map((link) => (
+              <button
+                type="button"
+                key={link.id}
+                className={`nav-link ${
+                  activeSection === link.id ? 'active' : ''
+                }`}
+                aria-current={
+                  activeSection === link.id ? 'location' : undefined
+                }
+                onClick={() => {
+                  scrollToSection(link.id)
+                  setMobileMenuOpen(false)
+                }}
+              >
+                {link.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="nav-actions">
 
             <button
+              type="button"
               className="theme-toggle"
               onClick={toggleTheme}
               aria-label={`Switch to ${
                 theme === 'dark' ? 'light' : 'dark'
               } mode`}
             >
-              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+              <span className="theme-icon" aria-hidden="true">
+                {theme === 'dark' ? '☀' : '◐'}
+              </span>
+
+              <span className="theme-label">
+                {theme === 'dark' ? 'Light' : 'Dark'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`mobile-menu-toggle ${
+                mobileMenuOpen ? 'open' : ''
+              }`}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="primary-navigation"
+            >
+              <span />
+              <span />
             </button>
 
           </div>
+
         </div>
       </nav>
 
-
       <main>
+        
+        {/* HERO */}
 
-        {/* =====================================================
-            HERO
-            ===================================================== */}
+        <section id="home" className="hero-section">
 
-        <section
-          id="home"
-          className="layout-wrapper hero"
-        >
-          <p className="overline">
-            FULL-STACK DEVELOPER
-          </p>
+          <div className="hero-glow hero-glow-one" />
+          <div className="hero-glow hero-glow-two" />
 
-          <h1>
-            Rowell R. <span className="highlight">Castro</span>
-          </h1>
+          <div className="layout-wrapper hero">
 
-          <div className="hero-footer">
+            <motion.div
+              className="hero-content"
+              initial="hidden"
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: 0.13,
+                    delayChildren: 0.2,
+                  },
+                },
+              }}
+            >
 
-            <p className="hero-subtext">
-              BS Information Technology graduate from the
-              <b> University of the East</b>, focused on
-              building modern web applications, backend systems,
-              and reliable database-driven solutions.
-            </p>
-
-            <div className="hero-btns">
-
-              <button
-                className="btn-primary"
-                onClick={() => scrollToSection('projects')}
+              <motion.div
+                className="hero-status"
+                variants={{
+                  hidden: { opacity: 0, y: 18 },
+                  visible: { opacity: 1, y: 0 },
+                }}
               >
-                View My Work
-              </button>
+                <span className="status-dot" />
+                <span>IT GRADUATE · OPEN TO OPPORTUNITIES</span>
+              </motion.div>
 
-              <a
-                href="/Rowell Castro - Resume (DEV).pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
+              <motion.p
+                className="overline"
+                variants={{
+                  hidden: { opacity: 0, y: 18 },
+                  visible: { opacity: 1, y: 0 },
+                }}
               >
-                Resume ↗
-              </a>
+                SOFTWARE DEVELOPMENT · QUALITY · TECHNOLOGY
+              </motion.p>
 
-            </div>
-
-          </div>
-        </section>
-
-
-        {/* =====================================================
-            ABOUT
-            ===================================================== */}
-
-        <section
-          id="about"
-          className="wide-section"
-        >
-
-          <div className="layout-wrapper">
-
-            <div className="section-title">
-              <h2>01. What I Do</h2>
-              <div className="title-line" />
-            </div>
-
-            <div className="info-split">
-
-              <div className="bio-text">
-
-                <h2>
-                  Building with purpose.
-                </h2>
-
-                <p>
-                  I build{' '}
-                  <b>
-                    full-stack web applications
-                  </b>{' '}
-                  with a focus on clean interfaces,
-                  reliable backend systems, and
-                  structured relational databases.
-                </p>
-
+              <motion.h1
+                className="hero-heading"
+                variants={{
+                  hidden: { opacity: 0, y: 35 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.9, ease: 'easeOut' },
+                  },
+                }}
+              >
+                Building ideas
                 <br />
+                into <span className="hero-heading-accent">digital</span>
+                <br />
+                experiences<span className="highlight">.</span>
+              </motion.h1>
 
-                <p>
-                  My experience also includes{' '}
-                  <b>
-                    quality assurance and data validation
-                  </b>
-                  , giving me strong attention to
-                  accuracy, consistency, edge cases,
-                  and system reliability.
+              <motion.div
+                className="hero-bottom"
+                variants={{
+                  hidden: { opacity: 0, y: 25 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.8 },
+                  },
+                }}
+              >
+
+                <p className="hero-subtext">
+                  I'm <strong>Rowell R. Castro</strong>, an Information
+                  Technology graduate from the University of the East.
+                  I enjoy building applications, working with databases,
+                  exploring new technologies, and creating reliable
+                  digital solutions.
                 </p>
 
-              </div>
+                <div className="hero-btns">
 
+                  <button
+                    className="btn-primary"
+                    onClick={() => scrollToSection('projects')}
+                  >
+                    Explore My Work <span>↗</span>
+                  </button>
 
-              <div className="glass-card">
-
-                <h3>
-                  Technical Focus
-                </h3>
-
-                <div className="tags">
-
-                  <span>Full-Stack Development</span>
-                  <span>React</span>
-                  <span>Backend</span>
-                  <span>MySQL</span>
-                  <span>REST APIs</span>
-                  <span>QA</span>
-                  <span>Data Validation</span>
+                  <a
+                    href="/Rowell Castro - Resume (DEV).pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary"
+                  >
+                    View Resume <span>↗</span>
+                  </a>
 
                 </div>
 
-              </div>
+              </motion.div>
 
+            </motion.div>
+
+            <motion.div
+              className="hero-side-note"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.1, duration: 1 }}
+            >
+              <span className="side-note-line" />
+              <span>MANILA, PHILIPPINES</span>
+              <span>14°35' N · 120°59' E</span>
+            </motion.div>
+
+            <motion.div
+              className="hero-scroll"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.4 }}
+            >
+              <span className="scroll-line" />
+              <span>SCROLL TO DISCOVER</span>
+            </motion.div>
+
+            <div className="hero-index">
+              <span>PORTFOLIO</span>
+              <span>2026 — PRESENT</span>
             </div>
 
           </div>
 
         </section>
 
-
-        {/* =====================================================
-            EXPERIENCE
-            ===================================================== */}
-
-        <section
-          id="experience"
-          className="wide-section"
-        >
-
-          <div className="layout-wrapper">
-
-            <div className="section-title">
-
+        {/* ABOUT SECTION */}
+        <section id="about" className="about-section section-padding">
+          <div className="section-container">
+            <motion.div
+              className="section-heading"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7 }}
+            >
+              <span className="section-eyebrow">01 / ABOUT ME</span>
               <h2>
-                02. Experience
+                Curious by nature.
+                <br />
+                <span className="text-muted">Driven by technology.</span>
               </h2>
+            </motion.div>
 
-              <div className="title-line" />
+            <div className="about-grid">
+              <motion.div
+                className="about-intro"
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.8 }}
+              >
+                <p className="about-lead">
+                  I'm an Information Technology graduate who enjoys exploring
+                  how technology can solve practical problems and create
+                  meaningful digital experiences.
+                </p>
 
+                <p>
+                  My experience spans application development, database
+                  management, software quality assurance, and technical
+                  problem-solving. I enjoy understanding how systems work
+                  behind the scenes just as much as creating their interfaces.
+                </p>
+
+                <p>
+                  I'm continuously learning, experimenting with new tools,
+                  and looking for opportunities to contribute, collaborate,
+                  and grow as a technology professional.
+                </p>
+
+                <div className="about-location">
+                  <span className="location-indicator" />
+                  Based in Manila, Philippines
+                </div>
+              </motion.div>
+
+              <div className="about-focus-grid">
+                {[
+                  {
+                    number: '01',
+                    title: 'Development',
+                    description:
+                      'Building web applications, business systems, and digital tools.',
+                    icon: '⌘',
+                  },
+                  {
+                    number: '02',
+                    title: 'Quality Assurance',
+                    description:
+                      'Testing functionality, validating data, and improving reliability.',
+                    icon: '◈',
+                  },
+                  {
+                    number: '03',
+                    title: 'Problem Solving',
+                    description:
+                      'Breaking down technical challenges into practical solutions.',
+                    icon: '⌁',
+                  },
+                  {
+                    number: '04',
+                    title: 'Continuous Learning',
+                    description:
+                      'Exploring technologies and expanding my technical capabilities.',
+                    icon: '↗',
+                  },
+                ].map((item, index) => (
+                  <motion.div
+                    key={item.number}
+                    className="about-focus-card"
+                    initial={{ opacity: 0, y: 35 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.6,
+                      delay: index * 0.12,
+                    }}
+                    whileHover={{ y: -6 }}
+                  >
+                    <div className="focus-card-top">
+                      <span className="focus-icon">{item.icon}</span>
+                      <span className="focus-number">{item.number}</span>
+                    </div>
+
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </motion.div>
+                ))}
+              </div>
             </div>
+          </div>
+        </section>
 
+        {/* EXPERIENCE SECTION */}
+        <section id="experience" className="experience-section section-padding">
+          <div className="section-container">
+            <motion.div
+              className="section-heading"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7 }}
+            >
+              <span className="section-eyebrow">02 / EXPERIENCE</span>
+              <h2>
+                Where I've
+                <br />
+                <span className="text-muted">made an impact.</span>
+              </h2>
+              <p className="section-description">
+                Learning through real-world projects, collaboration, and hands-on experience.
+              </p>
+            </motion.div>
 
-            <div className="experience-card glass-card">
-
-              <div className="experience-header">
-
-                <div>
-
-                  <span className="experience-label">
-                    PROFESSIONAL EXPERIENCE
-                  </span>
-
-                  <h3>
-                    Procurement and Supply Institute of Asia
-                  </h3>
-
-                  <p className="experience-role">
-                    Solutions Intern
-                  </p>
-
+            <div className="experience-timeline">
+              <motion.div
+                className="experience-entry"
+                initial={{ opacity: 0, x: -35 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.8 }}
+              >
+                <div className="timeline-marker">
+                  <span />
                 </div>
 
                 <div className="experience-date">
-                  Dec 2025 — Mar 2026
-                  <br />
-                  Makati, Philippines
+                  <span>DEC 2025 — MAR 2026</span>
+                  <span className="experience-duration">INTERNSHIP</span>
                 </div>
 
-              </div>
+                <div className="experience-content">
+                  <div className="experience-company-row">
+                    <div>
+                      <h3>Solutions Intern</h3>
+                      <h4>Procurement and Solutions Institute of Asia (PASIA)</h4>
+                    </div>
+                    <span className="experience-location">Makati, Philippines</span>
+                  </div>
 
-
-              <div className="experience-content">
-
-                <div className="experience-point">
-                  <span>01</span>
-
-                  <p>
-                    Managed and maintained procurement-related
-                    hospital data, performing accurate data
-                    entry, record updates, and data preparation
-                    to keep information complete and reliable.
+                  <p className="experience-summary">
+                    Supported procurement-related data operations by maintaining
+                    accurate records, validating information, and helping ensure
+                    data consistency across business processes.
                   </p>
 
+                  <div className="experience-details">
+                    <div className="experience-detail">
+                      <span className="detail-index">01</span>
+                      <div>
+                        <h5>Data Management</h5>
+                        <p>
+                          Encoded, updated, and maintained procurement-related
+                          hospital data and records.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="experience-detail">
+                      <span className="detail-index">02</span>
+                      <div>
+                        <h5>Quality Checks</h5>
+                        <p>
+                          Reviewed SKU information and identified duplicate,
+                          missing, inconsistent, and incorrectly formatted data.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="experience-detail">
+                      <span className="detail-index">03</span>
+                      <div>
+                        <h5>Data Verification</h5>
+                        <p>
+                          Cross-checked records against source documents to
+                          help maintain data accuracy and integrity.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="experience-tags">
+                    {['Data Validation', 'Quality Checking', 'Data Management', 'Documentation'].map(
+                      (tag) => (
+                        <span key={tag}>{tag}</span>
+                      )
+                    )}
+                  </div>
                 </div>
+              </motion.div>
 
-
-                <div className="experience-point">
-                  <span>02</span>
-
-                  <p>
-                    Conducted quality assurance checks on SKU
-                    records before production, identifying and
-                    correcting duplicate entries, missing
-                    information, inconsistencies, and formatting
-                    issues.
-                  </p>
-
-                </div>
-
-
-                <div className="experience-point">
-                  <span>03</span>
-
-                  <p>
-                    Cross-checked encoded data against source
-                    documents and existing records to reduce
-                    data-entry errors and maintain data integrity.
-                  </p>
-
-                </div>
-
-
-                <div className="experience-point">
-                  <span>04</span>
-
-                  <p>
-                    Validated and prepared procurement and SKU
-                    data for production while ensuring records
-                    met accuracy and consistency requirements.
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              <div className="tags">
-
-                <span>Quality Assurance</span>
-                <span>Data Validation</span>
-                <span>Data Integrity</span>
-                <span>SKU Management</span>
-
-              </div>
-
+              <motion.div
+                className="experience-note"
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.7 }}
+              >
+                <span className="note-symbol">✳</span>
+                <p>
+                  Every experience is an opportunity to learn something new.
+                  I'm looking forward to applying what I've learned to new
+                  challenges and professional environments.
+                </p>
+              </motion.div>
             </div>
-
           </div>
-
         </section>
 
-
-        {/* =====================================================
-            FEATURED PROJECTS
-            ===================================================== */}
-
-        <section
-          id="projects"
-          className="wide-section"
-        >
+        {/* FEATURED PROJECTS SECTION */}
+        <section id="projects" className="wide-section projects-section">
           <div className="layout-wrapper">
 
-            <div className="section-title">
-              <h2>
-                03. Featured Projects
-              </h2>
+            <div className="projects-heading">
+              <div>
+                <span className="section-eyebrow">03 / SELECTED WORK</span>
+                <h2>Projects built to solve<br />real problems.</h2>
+              </div>
 
-              <div className="title-line" />
+              <p>
+                A selection of applications and systems I've developed,
+                exploring different technologies, workflows, and ideas.
+              </p>
             </div>
 
+            <div className="projects-grid">
 
-            <div className="responsive-grid grid-4">
-
-              {featuredProjects.map(
-                (project, index) => (
-
-                  <div
-                    key={project.title}
-                    className="project-card featured-project"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openProject(project.url)}
-                    onKeyDown={(event) => {
-                      if (
-                        event.key === 'Enter' ||
-                        event.key === ' '
-                      ) {
-                        event.preventDefault()
-                        openProject(project.url)
-                      }
-                    }}
-                  >
-                    <span className="card-index">
+              {featuredProjects.map((project, index) => (
+                <article
+                  key={project.title}
+                  className={`project-showcase-card ${index === 0 ? 'project-showcase-featured' : ''}`}
+                >
+                  <div className="project-card-top">
+                    <span className="project-index">
                       {String(index + 1).padStart(2, '0')}
                     </span>
 
                     <span className="project-type">
                       {project.type}
                     </span>
+                  </div>
 
-                    <h3>
-                      {project.title}
-                    </h3>
+                  {project.image && (
+                    <button
+                      type="button"
+                      className="project-preview"
+                      onClick={() =>
+                        setSelectedImage({
+                          src: project.image,
+                          title: project.title,
+                        })
+                      }
+                      aria-label={`View ${project.title} screenshot`}
+                    >
+                      <img
+                        src={project.image}
+                        alt={`${project.title} application screenshot`}
+                        loading="lazy"
+                      />
 
-                    <p className="project-role">
-                      {project.role}
-                    </p>
+                      <span className="project-preview-overlay">
+                        <span>VIEW PREVIEW ↗</span>
+                      </span>
+                    </button>
+                  )}
 
-                    <p>
+                  <div className="project-card-content">
+
+                    <div className="project-card-heading">
+                      <div>
+                        <span className="project-role">
+                          {project.role}
+                        </span>
+
+                        <h3>{project.title}</h3>
+                      </div>
+
+                      <span className="project-arrow">↗</span>
+                    </div>
+
+                    <p className="project-description">
                       {project.desc}
                     </p>
 
-                    {/* PROJECT THUMBNAIL */}
-                    {project.image && (
-                      <button
-                        type="button"
-                        className="project-thumbnail"
-                        onClick={(event) => {
-                          event.stopPropagation()
-
-                          setSelectedImage({
-                            src: project.image,
-                            title: project.title,
-                          })
-                        }}
-                        aria-label={`Expand ${project.title} screenshot`}
-                      >
-                        <img
-                          src={project.image}
-                          alt={`${project.title} screenshot`}
-                        />
-
-                        <span className="thumbnail-expand">
-                          ⤢
-                        </span>
-                      </button>
-                    )}
-
-                    {/* TECHNOLOGIES */}
-                    <div className="tags">
+                    <div className="project-tech">
                       {project.tech.map((tech) => (
-                        <span key={tech}>
-                          {tech}
-                        </span>
+                        <span key={tech}>{tech}</span>
                       ))}
                     </div>
 
-                    <div className="project-action">
-                      {project.action} ↗
-                    </div>
-                  </div>
+                    <div className="project-card-footer">
+                      <span className="project-category">
+                        {project.type}
+                      </span>
 
-                )
-              )}
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-link"
+                        aria-label={`${project.action}: ${project.title}`}
+                      >
+                        {project.action}
+                        <span>↗</span>
+                      </a>
+                    </div>
+
+                  </div>
+                </article>
+              ))}
 
             </div>
 
           </div>
         </section>
 
-
-        {/* =====================================================
-            OTHER PROJECTS
-            ===================================================== */}
-
-        <section className="wide-section">
-
+        {/* OTHER PROJECTS SECTION */}
+        <section className="wide-section other-projects-section">
           <div className="layout-wrapper">
 
-            <div className="section-title">
+            <div className="other-projects-heading">
+              <div>
+                <span className="section-eyebrow">04 / MORE EXPERIMENTS</span>
+                <h2>Other projects.</h2>
+              </div>
 
-              <h2>
-                04. Other Projects
-              </h2>
-
-              <div className="title-line" />
-
+              <span className="project-count">
+                {String(otherProjects.length).padStart(2, '0')} PROJECTS
+              </span>
             </div>
 
+            <div className="other-projects-grid">
 
-            <div className="responsive-grid grid-4">
+              {otherProjects.map((project, index) => (
+                <article
+                  key={project.title}
+                  className="other-project-card"
+                >
 
-              {otherProjects.map(
-                (project, index) => (
-
-                  <div
-                    key={project.title}
-                    className="project-card"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() =>
-                      openProject(project.url)
-                    }
-                    onKeyDown={(event) => {
-
-                      if (
-                        event.key === 'Enter' ||
-                        event.key === ' '
-                      ) {
-                        event.preventDefault()
-
-                        openProject(project.url)
-                      }
-
-                    }}
-                  >
-
-                    <span className="card-index">
-                      {String(index + 1).padStart(
-                        2,
-                        '0'
-                      )}
+                  <div className="other-project-top">
+                    <span className="project-index">
+                      {String(index + 1).padStart(2, '0')}
                     </span>
 
                     <span className="project-type">
                       {project.type}
                     </span>
+                  </div>
 
-                    <h3>
-                      {project.title}
-                    </h3>
+                  <div className="other-project-main">
+                    <span className="project-role">
+                      {project.role}
+                    </span>
 
-                    <p>
+                    <h3>{project.title}</h3>
+
+                    <p className="project-description">
                       {project.desc}
                     </p>
-
-                    <div className="tags">
-
-                      {project.tech.map(
-                        (tech) => (
-                          <span key={tech}>
-                            {tech}
-                          </span>
-                        )
-                      )}
-
-                    </div>
-
-                    <div className="project-action">
-                      {project.action} ↗
-                    </div>
-
                   </div>
 
-                )
-              )}
-
-            </div>
-
-          </div>
-
-        </section>
-
-
-        {/* =====================================================
-            TECHNICAL SKILLS
-            ===================================================== */}
-
-        <section
-          id="skills"
-          className="wide-section"
-        >
-
-          <div className="layout-wrapper">
-
-            <div className="section-title">
-
-              <h2>
-                05. Technical Skills
-              </h2>
-
-              <div className="title-line" />
-
-            </div>
-
-
-            <div className="responsive-grid grid-4">
-
-              {Object.entries(skills).map(
-                ([category, items], index) => (
-
-                  <div
-                    key={category}
-                    className="glass-card"
-                  >
-
-                    <span className="card-index">
-                      {String(index + 1).padStart(
-                        2,
-                        '0'
-                      )}
-                    </span>
-
-                    <h3>
-                      {category}
-                    </h3>
-
-                    <div className="tags">
-
-                      {items.map(
-                        (skill) => (
-                          <span key={skill}>
-                            {skill}
-                          </span>
-                        )
-                      )}
-
-                    </div>
-
+                  <div className="project-tech">
+                    {project.tech.map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
                   </div>
 
-                )
-              )}
+                  <div className="other-project-footer">
+                    <span>PERSONAL PROJECT</span>
 
-            </div>
-
-          </div>
-
-        </section>
-
-
-        {/* =====================================================
-            CERTIFICATIONS
-            ===================================================== */}
-
-        <section
-          id="certifications"
-          className="wide-section"
-        >
-
-          <div className="layout-wrapper">
-
-            <div className="section-title">
-
-              <h2>
-                06. Certifications
-              </h2>
-
-              <div className="title-line" />
-
-            </div>
-
-
-            <div className="responsive-grid grid-4">
-
-              {certifications.map(
-                (cert, index) => (
-
-                  <div
-                    key={cert.title}
-                    className="project-card cert-card"
-                  >
-
-                    <span className="card-index">
-                      {String(index + 1).padStart(
-                        2,
-                        '0'
-                      )}
-                    </span>
-
-
-                    <h3>
-                      {cert.title}
-                    </h3>
-
-
-                    <p className="cert-issuer">
-                      {cert.issuer} • {cert.date}
-                    </p>
-
-
-                    {/* CERTIFICATE THUMBNAIL */}
-
-                    <button
-                      type="button"
-                      className="cert-thumbnail"
-                      onClick={() =>
-                        setSelectedImage({
-                          src: cert.image,
-                          title: cert.title
-                        })
-                      }
-                      aria-label={`View ${cert.title}`}
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-link"
+                      aria-label={`${project.action}: ${project.title}`}
                     >
+                      {project.action}
+                      <span>↗</span>
+                    </a>
+                  </div>
 
-                      <img
-                        src={cert.image}
-                        alt={`${cert.title} certificate`}
-                      />
+                </article>
+              ))}
 
-                      <span className="thumbnail-expand">
-                        ↗
+            </div>
+
+          </div>
+        </section>
+
+        {/* TECHNICAL SKILLS SECTION */}
+        <section id="skills" className="wide-section skills-section">
+          <div className="layout-wrapper">
+
+            <div className="skills-heading">
+              <div>
+                <span className="section-eyebrow">
+                  05 / TECHNICAL EXPERTISE
+                </span>
+                <h2>
+                  My technology<br />
+                  ecosystem.
+                </h2>
+              </div>
+
+              <p>
+                The programming languages, frameworks, platforms,
+                and tools I use to develop applications and solve
+                technical problems.
+              </p>
+            </div>
+
+            <div className="skills-overview">
+              <div>
+                <span className="overview-label">TECHNOLOGY STACK</span>
+                <h3>Across different areas of development.</h3>
+              </div>
+
+              <span className="overview-count">
+                {String(
+                  technologyGroups.reduce(
+                    (total, group) => total + group.technologies.length,
+                    0
+                  )
+                ).padStart(2, '0')} TECHNOLOGIES
+              </span>
+            </div>
+
+            <div className="technology-groups">
+              {technologyGroups.map((group) => (
+                <article
+                  className="technology-group"
+                  key={group.number}
+                >
+                  <div className="technology-group-heading">
+                    <div className="technology-group-title">
+                      <span className="technology-number">
+                        {group.number}
                       </span>
 
-                    </button>
+                      <div>
+                        <h3>{group.title}</h3>
+                        <p>{group.description}</p>
+                      </div>
+                    </div>
 
+                    <span className="technology-total">
+                      {String(group.technologies.length).padStart(2, '0')}
+                    </span>
+                  </div>
 
-                    {/* VERIFY */}
+                  <div className="technology-logo-grid">
+                    {group.technologies.map((technology) => (
+                      <div
+                        className="technology-logo-card"
+                        key={technology.name}
+                        title={technology.name}
+                      >
+                        <div className="technology-logo">
+                          <Icon
+                            icon={`logos:${technology.logo}`}
+                            width="42"
+                            height="42"
+                          />
+                        </div>
+
+                        <span>{technology.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="practices-section">
+              <div className="practices-heading">
+                <div>
+                  <span className="section-eyebrow">
+                    ADDITIONAL EXPERTISE
+                  </span>
+                  <h3>Technical practices & concepts.</h3>
+                </div>
+
+                <span className="overview-count">
+                  06 AREAS
+                </span>
+              </div>
+
+              <div className="practices-grid">
+                {technicalPractices.map((practice) => (
+                  <div
+                    className="practice-card"
+                    key={practice.name}
+                  >
+                    <div className="practice-icon">
+                      <Icon
+                        icon={practice.icon}
+                        width="24"
+                        height="24"
+                      />
+                    </div>
+
+                    <span>{practice.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* CERTIFICATIONS SECTION */}
+        <section
+          id="certifications"
+          className="wide-section certifications-section"
+        >
+          <div className="layout-wrapper">
+
+            <motion.div
+              className="certifications-heading"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7 }}
+            >
+              <div>
+                <span className="section-eyebrow">
+                  06 / PROFESSIONAL DEVELOPMENT
+                </span>
+                <h2>
+                  Credentials that<br />
+                  <span>reflect my learning.</span>
+                </h2>
+              </div>
+
+              <p>
+                A collection of certifications and completed learning
+                programs that demonstrate my commitment to developing
+                my technical knowledge and professional skills.
+              </p>
+            </motion.div>
+
+            <div className="certifications-overview">
+              <div>
+                <span className="overview-label">
+                  CERTIFICATIONS & ACHIEVEMENTS
+                </span>
+                <h3>Continuous learning, one milestone at a time.</h3>
+              </div>
+
+              <span className="overview-count">
+                {String(certifications.length).padStart(2, '0')} CREDENTIALS
+              </span>
+            </div>
+
+            <div className="certifications-grid">
+              {certifications.map((cert, index) => (
+                <motion.article
+                  key={cert.title}
+                  className="certification-card"
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: (index % 4) * 0.08,
+                  }}
+                  whileHover={{ y: -6 }}
+                >
+                  <div className="certification-card-top">
+                    <span className="certification-number">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+
+                    <span className="certification-date">
+                      {cert.date}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="certification-image-button"
+                    onClick={() =>
+                      setSelectedImage({
+                        src: cert.image,
+                        title: cert.title,
+                      })
+                    }
+                    aria-label={`View ${cert.title} certificate`}
+                  >
+                    <img
+                      src={cert.image}
+                      alt={`${cert.title} certificate`}
+                      loading="lazy"
+                    />
+
+                    <span className="certification-image-overlay">
+                      VIEW CERTIFICATE ↗
+                    </span>
+                  </button>
+
+                  <div className="certification-content">
+                    <span className="certification-label">
+                      CERTIFICATION
+                    </span>
+
+                    <h3>{cert.title}</h3>
+
+                    <p>{cert.issuer}</p>
 
                     <a
                       href={cert.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-text"
+                      className="certification-verify"
                     >
-                      Verify Certificate ↗
+                      Verify Credential
+                      <span>↗</span>
                     </a>
-
                   </div>
-
-                )
-              )}
-
+                </motion.article>
+              ))}
             </div>
 
           </div>
-
         </section>
 
-
-        {/* =====================================================
-            EDUCATION
-            ===================================================== */}
-
+        {/* EDUCATION SECTION */}
         <section
           id="education"
-          className="wide-section"
+          className="wide-section education-section"
         >
           <div className="layout-wrapper">
 
-            <div className="section-title">
+            <motion.div
+              className="education-heading"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7 }}
+            >
+              <div>
+                <span className="section-eyebrow">
+                  07 / ACADEMIC BACKGROUND
+                </span>
 
-              <h2>
-                07. Education
-              </h2>
+                <h2>
+                  Where my journey<br />
+                  <span>began to take shape.</span>
+                </h2>
+              </div>
 
-              <div className="title-line" />
+              <p>
+                My academic foundation in information technology
+                shaped my interest in software development,
+                problem-solving, and building practical digital
+                solutions.
+              </p>
+            </motion.div>
 
-            </div>
+            <motion.article
+              className="education-card"
+              initial={{ opacity: 0, y: 35 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7 }}
+            >
+              <div className="education-card-top">
+                <span className="education-label">
+                  UNDERGRADUATE EDUCATION
+                </span>
 
+                <span className="education-period">
+                  2022 — 2026
+                </span>
+              </div>
 
-            <div className="education-card glass-card">
+              <div className="education-main">
+                <div className="education-logo-wrap">
+                  <img
+                    src="/university/ue-logo.png"
+                    alt="University of the East logo"
+                    className="education-logo"
+                    loading="lazy"
+                  />
+                </div>
 
-              <div className="education-school">
-
-                <img
-                  src="/university/ue-logo.png"
-                  alt="University of the East logo"
-                  className="education-logo"
-                />
-
-                <div className="education-school-info">
-
-                  <span className="education-label">
+                <div className="education-details">
+                  <span className="education-degree">
                     BACHELOR'S DEGREE
                   </span>
 
                   <h3>
-                    University of the East — Manila
+                    Bachelor of Science in<br />
+                    Information Technology
                   </h3>
 
-                  <p>
-                    Bachelor of Science in Information Technology
+                  <p className="education-school">
+                    University of the East — Manila
                   </p>
 
+                  <p className="education-description">
+                    Completed an undergraduate program focused on
+                    information technology, software development,
+                    database management, and computing fundamentals.
+                  </p>
                 </div>
-
               </div>
 
-
-              <div className="education-meta">
-
-                <strong>
-                  June 2026
-                </strong>
-
-                <div className="tags">
-
-                  <span>
-                    Dean's List
-                  </span>
-
-                  <span>
-                    College Scholar
-                  </span>
-
+              <div className="education-achievements">
+                <div className="education-achievement">
+                  <span className="achievement-indicator">01</span>
+                  <div>
+                    <span className="achievement-label">
+                      ACADEMIC RECOGNITION
+                    </span>
+                    <h4>Dean's Lister</h4>
+                  </div>
                 </div>
 
-              </div>
+                <div className="education-achievement">
+                  <span className="achievement-indicator">02</span>
+                  <div>
+                    <span className="achievement-label">
+                      ACADEMIC RECOGNITION
+                    </span>
+                    <h4>College Scholar</h4>
+                  </div>
+                </div>
 
-            </div>
+                <div className="education-achievement graduation-achievement">
+                  <span className="achievement-indicator">03</span>
+                  <div>
+                    <span className="achievement-label">
+                      COMPLETION
+                    </span>
+                    <h4>June 2026</h4>
+                  </div>
+                </div>
+              </div>
+            </motion.article>
 
           </div>
         </section>
 
-
-        {/* =====================================================
-            CONTACT
-            ===================================================== */}
-
+        {/* CONTACT SECTION */}
         <section
           id="contact"
           className="wide-section contact-section"
         >
-
           <div className="layout-wrapper">
 
-            <div className="section-title">
+            <motion.div
+              className="contact-heading"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7 }}
+            >
+              <span className="section-eyebrow">
+                08 / GET IN TOUCH
+              </span>
 
               <h2>
-                08. Let's Connect
+                Have something<br />
+                <span>in mind? Let's talk.</span>
               </h2>
 
-              <div className="title-line" />
+              <p>
+                I'm open to opportunities, collaborations, and
+                conversations where I can learn, contribute, and
+                grow. Feel free to reach out.
+              </p>
+              
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=rowellrcastro@gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-email-button"
+              >
+                <span>Let's start a conversation</span>
+                <span className="contact-button-arrow">↗</span>
+              </a>
+            </motion.div>
 
-            </div>
-
-
-            <div className="contact-grid">
-
-              <div className="contact-item">
-
-                <h4>
-                  Email
-                </h4>
+            <motion.div
+              className="contact-details"
+              initial={{ opacity: 0, y: 25 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, delay: 0.15 }}
+            >
+              <div className="contact-detail">
+                <span className="contact-detail-label">
+                  EMAIL
+                </span>
 
                 <a href="mailto:rowellrcastro@gmail.com">
-
-                  <p>
-                    rowellrcastro@gmail.com
-                  </p>
-
+                  rowellrcastro@gmail.com
+                  <span>↗</span>
                 </a>
-
               </div>
 
+              <div className="contact-detail">
+                <span className="contact-detail-label">
+                  SOCIALS
+                </span>
 
-              <div className="contact-item">
-
-                <h4>
-                  Socials
-                </h4>
-
-                <div className="social-links">
-
+                <div className="contact-social-links">
                   <a
                     href="https://www.linkedin.com/in/rowell-castro-5426a5238/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    LinkedIn ↗
+                    LinkedIn <span>↗</span>
                   </a>
 
                   <a
@@ -1030,7 +1453,7 @@ function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    GitHub ↗
+                    GitHub <span>↗</span>
                   </a>
 
                   <a
@@ -1038,62 +1461,62 @@ function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Facebook ↗
+                    Facebook <span>↗</span>
                   </a>
-
                 </div>
-
               </div>
 
+              <div className="contact-detail">
+                <span className="contact-detail-label">
+                  BASED IN
+                </span>
 
-              <div className="contact-item">
-
-                <h4>
-                  Location
-                </h4>
-
-                <p>
-                  Manila, Philippines
-                </p>
-
+                <p>Manila, Philippines</p>
               </div>
-
-            </div>
+            </motion.div>
 
           </div>
-
         </section>
 
       </main>
 
+      {/* FOOTER */}
+      <footer className="site-footer">
+        <div className="layout-wrapper">
 
-      {/* =====================================================
-          FOOTER
-          ===================================================== */}
+          <div className="footer-main">
+            <a href="#home" className="footer-brand">
+              Rowell<span>.</span>
+            </a>
 
-      <footer className="layout-wrapper footer">
+            <p>
+              Building ideas into digital experiences.
+            </p>
 
-        <p>
-          © 2026 Rowell R. Castro
-        </p>
+            <a href="#home" className="footer-back-top">
+              BACK TO TOP <span>↑</span>
+            </a>
+          </div>
 
-        <p>
-          Built with React + Vite
-        </p>
+          <div className="footer-bottom">
+            <p>© 2026 Rowell R. Castro. All rights reserved.</p>
+            <p>Designed & developed with React + Vite.</p>
+          </div>
 
+        </div>
       </footer>
 
-      {/* =====================================================
-          IMAGE LIGHTBOX
-          ===================================================== */}
-
+      {/* IMAGE LIGHTBOX */}
       {selectedImage && (
-        <div
+        <motion.div
           className="image-lightbox"
           onClick={() => setSelectedImage(null)}
           role="dialog"
           aria-modal="true"
           aria-label={`${selectedImage.title} preview`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
           <button
             type="button"
@@ -1104,20 +1527,21 @@ function App() {
             ×
           </button>
 
-          <div
+          <motion.div
             className="lightbox-content"
             onClick={(event) => event.stopPropagation()}
+            initial={{ opacity: 0, scale: 0.96, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
           >
             <img
               src={selectedImage.src}
-              alt={`${selectedImage.title} enlarged screenshot`}
+              alt={`${selectedImage.title} enlarged preview`}
             />
 
-            <p>
-              {selectedImage.title}
-            </p>
-          </div>
-        </div>
+            <p>{selectedImage.title}</p>
+          </motion.div>
+        </motion.div>
       )}
 
     </div>
