@@ -502,18 +502,6 @@ function App() {
                 },
               }}
             >
-
-              <motion.div
-                className="hero-status"
-                variants={{
-                  hidden: { opacity: 0, y: 18 },
-                  visible: { opacity: 1, y: 0 },
-                }}
-              >
-                <span className="status-dot" />
-                <span>IT GRADUATE · OPEN TO OPPORTUNITIES</span>
-              </motion.div>
-
               <motion.p
                 className="overline"
                 variants={{
