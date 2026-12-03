@@ -362,7 +362,6 @@ function App() {
       technologies: [
         { name: 'Git', logo: 'git-icon' },
         { name: 'GitHub', logo: 'github-icon' },
-        { name: 'Postman', logo: 'postman' },
       ],
     },
   ]
